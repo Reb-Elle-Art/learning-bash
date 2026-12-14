@@ -1325,6 +1325,58 @@ window.LL_DATA = {
       "html": "Wait 30 seconds then SSH back in as normal."
      }
     ]
+   },
+   {
+    "id": "cmd-clear",
+    "cmd": "clear",
+    "desc": "Clear the terminal screen",
+    "cat": "system",
+    "catTitle": "System & admin",
+    "synonyms": [
+     "clear screen",
+     "cls",
+     "move to top",
+     "wipe terminal",
+     "ctrl l",
+     "scrollback"
+    ],
+    "flags": [
+     "-x"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Wipes the visible screen and puts the prompt back at the top. Only the display changes -- files and commands aren't affected."
+     },
+     {
+      "label": "Ways to clear",
+      "type": "table",
+      "rows": [
+       [
+        "Ctrl + L",
+        "clear the screen; keeps what you're typing and the scrollback"
+       ],
+       [
+        "clear",
+        "clear the screen and (usually) the scrollback too"
+       ],
+       [
+        "clear -x",
+        "clear the screen, keep the scrollback"
+       ],
+       [
+        "reset",
+        "fix a garbled terminal (odd characters, typing not showing) -- slower, full reset"
+       ]
+      ]
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "Over SSH from a Mac, Cmd + K in Terminal clears the Mac's window and its scrollback -- the terminal app does it, not the shell."
+     }
+    ]
    }
   ],
   "blocks": [
@@ -2402,7 +2454,10 @@ window.LL_DATA = {
     "meaning": "Invert -- keep lines that do NOT match"
    },
    "-x": {
-    "meaning": "Exact -- match the whole line only"
+    "meaning": "Exact -- match the whole line only",
+    "variants": {
+     "clear": "clear the screen but keep the scrollback"
+    }
    },
    "-e": {
     "meaning": "Expression -- add another pattern (repeat for more)"
