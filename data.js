@@ -1,7 +1,7 @@
 // learning .log -- content data. Add new entries here; flag index and search are generated.
 // See WEBSITE_UPDATE_INSTRUCTIONS.md for the entry format.
 window.LL_DATA = {
- "updated": "June 2026",
+ "updated": "December 2026",
  "bash": {
   "commands": [
    {
@@ -50,7 +50,8 @@ window.LL_DATA = {
      "-a",
      "-l",
      "-h",
-     "-lah"
+     "-lah",
+     "-d"
     ],
     "detail": [
      {
@@ -62,6 +63,11 @@ window.LL_DATA = {
       "label": "Example",
       "type": "code",
       "text": "$ ls\nAGENTS.md  BOOTSTRAP.md  README.md"
+     },
+     {
+      "label": "Spotting symlinks",
+      "type": "code",
+      "text": "$ ls -l ~/.openclaw/skills/\nhere-now -> ../../.agents/skills/here-now   # arrow = symlink\n$ ls -d ~/.jazz                              # the folder itself, not its contents"
      }
     ]
    },
@@ -295,6 +301,16 @@ window.LL_DATA = {
       "label": "Example",
       "type": "code",
       "text": "$ wc -lw AGENTS.md\n42 310 AGENTS.md"
+     },
+     {
+      "label": "Checking your work",
+      "type": "code",
+      "text": "$ wc -l step1.txt step2.txt   # line count of each + total\n$ ls | wc -l                    # how many items in a folder"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "Comparing counts between steps is a quick sanity check: did the filter remove exactly as many lines as you expected?"
      }
     ]
    },
@@ -332,12 +348,19 @@ window.LL_DATA = {
     "synonyms": [
      "search files",
      "locate",
-     "find by name"
+     "find by name",
+     "symlinks pointing to",
+     "list with type",
+     "search home folder"
     ],
     "flags": [
      "-name",
      "-exec",
-     "-type"
+     "-type",
+     "-maxdepth",
+     "-path",
+     "-lname",
+     "-printf"
     ],
     "detail": [
      {
@@ -359,6 +382,69 @@ window.LL_DATA = {
       "label": null,
       "type": "code",
       "text": "$ find . -name \"*.rtf\" -exec pandoc {} -o {}.md \\;"
+     },
+     {
+      "label": "Anatomy",
+      "type": "table",
+      "rows": [
+       [
+        "Options",
+        "how the search runs: -maxdepth 3"
+       ],
+       [
+        "Tests",
+        "what counts as a match: -name, -path, -type, -lname"
+       ],
+       [
+        "Actions",
+        "what to do with each match: -print (default), -printf, -exec, -delete"
+       ]
+      ]
+     },
+     {
+      "label": "Every match, with type and target",
+      "type": "code",
+      "text": "$ find ~ -name 'here-now' -printf '%y  %p  %l\\n' 2>/dev/null | tee ~/here-now-step1.txt\nl  /home/enid/.jazz/skills/here-now  ../../.agents/skills/here-now\nd  /home/enid/.agents/skills/here-now"
+     },
+     {
+      "label": "-printf codes",
+      "type": "table",
+      "rows": [
+       [
+        "%y",
+        "type: d folder, f file, l symlink"
+       ],
+       [
+        "%p",
+        "full path"
+       ],
+       [
+        "%l",
+        "where a symlink points (blank if not a link)"
+       ],
+       [
+        "%f / %h",
+        "name only / the folder it's in"
+       ],
+       [
+        "%TY-%Tm-%Td",
+        "date modified"
+       ],
+       [
+        "\\n",
+        "new line -- -printf doesn't add one for you"
+       ]
+      ]
+     },
+     {
+      "label": "Only symlinks pointing somewhere specific",
+      "type": "code",
+      "text": "$ find ~ -maxdepth 3 -path '*/skills/here-now' -lname '*.agents/skills/here-now'"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "find's single-dash long words (-name, -printf) are its own older syntax. Full list: <code>man find</code>, then type <code>/-printf</code> to jump there, <code>q</code> to quit."
      }
     ]
    },
@@ -372,12 +458,19 @@ window.LL_DATA = {
      "search text",
      "search inside files",
      "match",
-     "filter"
+     "filter",
+     "exclude lines",
+     "remove from list",
+     "invert"
     ],
     "flags": [
      "-r",
      "-i",
-     "-n"
+     "-n",
+     "-v",
+     "-x",
+     "-e",
+     "-c"
     ],
     "detail": [
      {
@@ -389,6 +482,21 @@ window.LL_DATA = {
       "label": "Example",
       "type": "code",
       "text": "$ grep \"session\" AGENTS.md\n$ grep -r \"session\" ~/documents"
+     },
+     {
+      "label": "Filtering a list",
+      "type": "text",
+      "html": "<code>-v</code> keeps lines that do NOT match. <code>-x</code> matches the whole line only. <code>-e</code> adds another pattern. <code>-c</code> counts instead of printing."
+     },
+     {
+      "label": null,
+      "type": "code",
+      "text": "$ grep -v -x -e \"$HOME/.openclaw\" -e \"$HOME/.hermes\" folders.txt\n$ grep '/\\.[^/]*$' folders.txt     # keep lines whose last part starts with a dot"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "Double quotes let the shell fill in $HOME. Single quotes keep a pattern exactly as typed."
      }
     ]
    },
@@ -456,12 +564,16 @@ window.LL_DATA = {
     "synonyms": [
      "delete",
      "remove",
-     "erase"
+     "erase",
+     "delete many",
+     "delete symlink",
+     "dry run"
     ],
     "flags": [
      "-r",
      "-f",
-     "-i"
+     "-i",
+     "-I"
     ],
     "detail": [
      {
@@ -478,6 +590,106 @@ window.LL_DATA = {
       "label": "Warning",
       "type": "text",
       "html": "-rf deletes everything forcefully with zero confirmation. Double check before running."
+     },
+     {
+      "label": "Several at once",
+      "type": "code",
+      "text": "$ rm -r ~/.bob ~/.jazz\n$ rm -r ~/.{bob,jazz,grok}     # brace expansion\n$ echo rm -r ~/.{bob,jazz}     # dry run: prints, deletes nothing"
+     },
+     {
+      "label": "-i vs -I vs -f",
+      "type": "table",
+      "rows": [
+       [
+        "-i",
+        "asks y/n for each item as it reaches it -- no list up front"
+       ],
+       [
+        "-I",
+        "asks once (\"remove 3 arguments?\"), then deletes everything"
+       ],
+       [
+        "-f",
+        "no prompts AND hides 'No such file' errors -- a typo looks like success"
+       ]
+      ]
+     },
+     {
+      "label": "Removing a symlink",
+      "type": "text",
+      "html": "<code>rm link</code> -- no -r, no trailing slash. With a trailing slash Linux follows the link to its target. Deleting a link never touches what it points to."
+     },
+     {
+      "label": "Typos",
+      "type": "text",
+      "html": "A path without ~ or / is relative to where you are (<code>pwd</code>). Press Tab to autocomplete names -- if nothing completes, the name doesn't exist."
+     }
+    ]
+   },
+   {
+    "id": "cmd-rmdir",
+    "cmd": "rmdir",
+    "desc": "Remove empty directories",
+    "cat": "files",
+    "catTitle": "Files & directories",
+    "synonyms": [
+     "delete empty folder",
+     "remove empty directory",
+     "safe delete",
+     "clean up"
+    ],
+    "flags": [
+     "--ignore-fail-on-non-empty"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Deletes a directory only if it is empty, and refuses otherwise. That refusal makes it a safe cleanup tool."
+     },
+     {
+      "label": "Examples",
+      "type": "code",
+      "text": "$ rmdir ~/.agents/skills ~/.agents\n$ sed 's|/here-now$||' list.txt | xargs -d '\\n' rmdir --ignore-fail-on-non-empty"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "Order matters: a parent only becomes empty after its empty child is gone."
+     }
+    ]
+   },
+   {
+    "id": "cmd-tree",
+    "cmd": "tree",
+    "desc": "Show a folder as a tree",
+    "cat": "files",
+    "catTitle": "Files & directories",
+    "synonyms": [
+     "folder structure",
+     "diagram",
+     "what's inside",
+     "hierarchy"
+    ],
+    "flags": [
+     "-a",
+     "-L"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Draws a folder and everything inside it as a branching diagram. Symlinks show as <code>name -&gt; target</code> and are not followed."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "$ tree -a -L 4 ~/.jazz\n/home/enid/.jazz\n└── skills\n    └── here-now -> ../../.agents/skills/here-now"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "Not installed by default: <code>sudo apt install tree</code>."
      }
     ]
    },
@@ -614,6 +826,222 @@ window.LL_DATA = {
       "label": "Batch convert with loop",
       "type": "code",
       "text": "$ for f in *.rtf; do\n    pandoc \"$f\" -o \"${f%.rtf}.md\"\n  done"
+     }
+    ]
+   },
+   {
+    "id": "cmd-tee",
+    "cmd": "tee",
+    "desc": "Show output and save it",
+    "cat": "text",
+    "catTitle": "Text & pipelines",
+    "synonyms": [
+     "save and show",
+     "copy output to file",
+     "log output",
+     "screen and file"
+    ],
+    "flags": [
+     "-a"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Sends whatever is piped into it to two places: the screen and a file. Named after a T-shaped plumbing fitting -- one flow in, two out."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "$ find ~ -name 'here-now' | tee ~/here-now-step1.txt"
+     },
+     {
+      "label": "Compared to >",
+      "type": "table",
+      "rows": [
+       [
+        "cmd",
+        "screen only"
+       ],
+       [
+        "cmd > file",
+        "file only"
+       ],
+       [
+        "cmd | tee file",
+        "screen and file"
+       ]
+      ]
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "Overwrites the file like &gt;. <code>-a</code> appends like &gt;&gt;. Only normal output reaches it -- error messages skip tee."
+     }
+    ]
+   },
+   {
+    "id": "cmd-xargs",
+    "cmd": "xargs",
+    "desc": "Turn a list into arguments",
+    "cat": "text",
+    "catTitle": "Text & pipelines",
+    "synonyms": [
+     "run command on list",
+     "list to arguments",
+     "batch delete",
+     "from a file"
+    ],
+    "flags": [
+     "-d"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Reads lines from its input and adds them to the end of a command. Lets a file of paths drive rm, find, ls, stat."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "# dry run: prints the command, deletes nothing\n$ xargs -d '\\n' echo rm -r < ~/to-delete.txt\n# the real thing\n$ xargs -d '\\n' rm -r < ~/to-delete.txt"
+     },
+     {
+      "label": "Breaking it down",
+      "type": "text",
+      "html": "<code>&lt; file</code> feeds the list in. <code>-d '\\n'</code> = one item per line, so a space inside a name won't split it. <code>echo</code> in front turns it into a preview."
+     },
+     {
+      "label": "Watch out",
+      "type": "text",
+      "html": "Anything typed after the command runs too: <code>xargs rm -r ~/.{a,b} &lt; list.txt</code> deletes a, b AND everything in the list. A ~ inside the file isn't expanded -- write full /home/you/... paths."
+     }
+    ]
+   },
+   {
+    "id": "cmd-sed",
+    "cmd": "sed",
+    "desc": "Find and replace in text",
+    "cat": "text",
+    "catTitle": "Text & pipelines",
+    "synonyms": [
+     "replace text",
+     "substitute",
+     "strip ending",
+     "edit each line"
+    ],
+    "flags": [],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Stream editor: changes each line as it passes through. Most common use is <code>s|find|replace|</code> (substitute)."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "$ sed 's|/skills/here-now$||' shortcuts.txt\n# /home/enid/.jazz/skills/here-now  ->  /home/enid/.jazz"
+     },
+     {
+      "label": "Breaking it down",
+      "type": "text",
+      "html": "s = substitute. The | separate the parts (/ works too, but | is easier when the text has slashes). $ = only at the end of the line. Empty replacement = delete the match. The file itself is not changed."
+     }
+    ]
+   },
+   {
+    "id": "cmd-sort",
+    "cmd": "sort",
+    "desc": "Sort lines",
+    "cat": "text",
+    "catTitle": "Text & pipelines",
+    "synonyms": [
+     "order",
+     "alphabetize",
+     "remove duplicates",
+     "dedupe"
+    ],
+    "flags": [
+     "-u",
+     "-n"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Sorts lines alphabetically. <code>-u</code> also drops duplicates. <code>-n</code> sorts by number, so 3 comes before 10."
+     },
+     {
+      "label": "Examples",
+      "type": "code",
+      "text": "$ ... | sort -u\n$ ... | sort -n     # smallest count first"
+     }
+    ]
+   },
+   {
+    "id": "cmd-uniq",
+    "cmd": "uniq",
+    "desc": "Collapse repeated lines",
+    "cat": "text",
+    "catTitle": "Text & pipelines",
+    "synonyms": [
+     "count duplicates",
+     "tally",
+     "how many of each"
+    ],
+    "flags": [
+     "-c"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Collapses identical lines that sit next to each other. Only catches neighbours, so sort first."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "$ cut -c1 here-now-step1.txt | sort | uniq -c\n     52 l\n      1 d"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "That tallies shortcuts (l) vs real folders (d) in a find -printf list."
+     }
+    ]
+   },
+   {
+    "id": "cmd-cut",
+    "cmd": "cut",
+    "desc": "Pull out part of each line",
+    "cat": "text",
+    "catTitle": "Text & pipelines",
+    "synonyms": [
+     "columns",
+     "characters",
+     "extract field",
+     "first character"
+    ],
+    "flags": [
+     "-c",
+     "-d",
+     "-f"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Keeps only part of each line: by character position (<code>-c</code>), or by field (<code>-f</code>, with <code>-d</code> saying what separates fields)."
+     },
+     {
+      "label": "Examples",
+      "type": "code",
+      "text": "$ cut -c1 file.txt        # first character of each line\n$ cut -d/ -f4 paths.txt   # 4th piece when split on /"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "For space-separated columns, awk is usually easier."
      }
     ]
    },
@@ -994,6 +1422,33 @@ window.LL_DATA = {
     ]
    },
    {
+    "id": "block-home-var",
+    "symbol": "$HOME",
+    "name": "Home folder as a variable",
+    "section": "Path symbols",
+    "synonyms": [
+     "home variable",
+     "full home path"
+    ],
+    "detail": [
+     {
+      "label": "What it means",
+      "type": "text",
+      "html": "The same place as ~, written out as a full path. Works inside double quotes, which makes it good for matching paths that find printed in full."
+     },
+     {
+      "label": "Examples",
+      "type": "code",
+      "text": "$ echo $HOME\n/home/enid\n$ grep -v -x \"$HOME/.openclaw\" list.txt"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "~ inside a text file is just a character -- tools like xargs won't turn it into your home folder."
+     }
+    ]
+   },
+   {
     "id": "block-star",
     "symbol": "*",
     "name": "Wildcard -- match anything",
@@ -1018,6 +1473,29 @@ window.LL_DATA = {
       "label": "Contents vs directory",
       "type": "text",
       "html": "folder/ copies the folder itself. folder/* copies what is inside it."
+     }
+    ]
+   },
+   {
+    "id": "block-brace",
+    "symbol": "{a,b}",
+    "name": "Brace expansion",
+    "section": "Wildcards & patterns",
+    "synonyms": [
+     "several names",
+     "list of names",
+     "curly braces"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Expands into one word per item before the command runs. No spaces inside the braces."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "$ rm -r ~/.{bob,jazz}\n# becomes: rm -r ~/.bob ~/.jazz"
      }
     ]
    },
@@ -1153,6 +1631,99 @@ window.LL_DATA = {
     ]
    },
    {
+    "id": "block-input",
+    "symbol": "<",
+    "name": "Input from a file",
+    "section": "Operators & chaining",
+    "synonyms": [
+     "read from file",
+     "feed file",
+     "input redirect"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Feeds a file into a command as its input -- the reverse of &gt;."
+     },
+     {
+      "label": "Examples",
+      "type": "code",
+      "text": "$ xargs -d '\\n' rm -r < list.txt\n$ while read -r d; do echo \"$d\"; done < list.txt"
+     }
+    ]
+   },
+   {
+    "id": "block-devnull",
+    "symbol": "2>/dev/null",
+    "name": "Hide error messages",
+    "section": "Operators & chaining",
+    "synonyms": [
+     "hide errors",
+     "permission denied",
+     "stderr",
+     "silence"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "2 is the error channel (stderr). /dev/null is a bin that discards anything sent to it. Clears 'Permission denied' clutter, especially from find."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "$ find ~ -name 'here-now' 2>/dev/null"
+     }
+    ]
+   },
+   {
+    "id": "block-stderr-merge",
+    "symbol": "2>&1",
+    "name": "Errors into the pipe",
+    "section": "Operators & chaining",
+    "synonyms": [
+     "combine errors",
+     "stderr to stdout",
+     "count errors"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Sends error messages to the same place as normal output, so the next command in a pipe can see them."
+     },
+     {
+      "label": "Example",
+      "type": "code",
+      "text": "$ xargs -d '\\n' ls -d < list.txt 2>&1 | grep -vc 'No such file'\n0     # none of the listed folders still exist"
+     }
+    ]
+   },
+   {
+    "id": "block-end-options",
+    "symbol": "--",
+    "name": "End of options",
+    "section": "Operators & chaining",
+    "synonyms": [
+     "names starting with dash",
+     "unrecognized option",
+     "double dash"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Everything after a bare -- is treated as a name, not a flag. Needed when a name starts with a dash."
+     },
+     {
+      "label": "Examples",
+      "type": "code",
+      "text": "$ ls -- --home-enid--\n$ ls ./--home-enid--     # same fix: now it starts with ."
+     }
+    ]
+   },
+   {
     "id": "block-escape",
     "symbol": "\\",
     "name": "Escape -- handle spaces",
@@ -1236,6 +1807,16 @@ window.LL_DATA = {
       "label": "Tip",
       "type": "text",
       "html": "Special patterns: <code>BEGIN {}</code> runs before input, <code>END {}</code> runs after. Use <code>-F</code> to set field separator."
+     },
+     {
+      "label": "Example: filter a find list",
+      "type": "code",
+      "text": "$ awk '$1==\"l\" && $3 ~ /\\.agents\\/skills\\/here-now$/ {print $2}' here-now-step1.txt"
+     },
+     {
+      "label": "Breaking it down",
+      "type": "text",
+      "html": "<code>$1==\"l\"</code> column 1 is l. <code>&amp;&amp;</code> and. <code>~</code> matches the pattern (<code>!~</code> doesn't). <code>\\</code> makes . and / literal, <code>$</code> = at the end. <code>{print $2}</code> print column 2. Breaks if a path contains a space."
      }
     ]
    },
@@ -1265,6 +1846,75 @@ window.LL_DATA = {
       "label": "Breaking it down",
       "type": "text",
       "html": "for f in *.rtf -- loop through every rtf file, calling it f each time. do...done -- wraps the commands to run on each. ${f%.rtf} -- strips the .rtf extension from the filename."
+     }
+    ]
+   },
+   {
+    "id": "block-while-read",
+    "symbol": "while read",
+    "name": "Repeat for each line of a file",
+    "section": "Scripting",
+    "synonyms": [
+     "loop over lines",
+     "each line",
+     "per line"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Runs commands once per line of a file, with the line stored in a variable."
+     },
+     {
+      "label": "Pattern",
+      "type": "code",
+      "text": "while read -r d; do\n  echo \"$(find \"$d\" | wc -l) $d\"\ndone < folders.txt | sort -n"
+     },
+     {
+      "label": "Breaking it down",
+      "type": "text",
+      "html": "<code>read -r d</code> puts the line in d (-r keeps backslashes). <code>\"$d\"</code> the current line, quoted. <code>$( )</code> runs a command and uses its result. Prints a count, then the folder."
+     }
+    ]
+   },
+   {
+    "id": "block-echo-dry-run",
+    "symbol": "echo",
+    "name": "Dry run",
+    "section": "Safety habits",
+    "synonyms": [
+     "preview",
+     "test before deleting",
+     "dry run"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Put echo in front of a risky command to print exactly what would run, without running it. Remove echo when it looks right."
+     },
+     {
+      "label": "Examples",
+      "type": "code",
+      "text": "$ echo rm -r ~/.{bob,jazz}\n$ xargs -d '\\n' echo rm -r < list.txt"
+     }
+    ]
+   },
+   {
+    "id": "block-tab",
+    "symbol": "Tab",
+    "name": "Autocomplete names",
+    "section": "Safety habits",
+    "synonyms": [
+     "autocomplete",
+     "typo",
+     "complete filename"
+    ],
+    "detail": [
+     {
+      "label": "What it does",
+      "type": "text",
+      "html": "Type the start of a name and press Tab. If nothing completes, the name doesn't exist -- you catch the typo before rm does anything."
      }
     ]
    }
@@ -1480,6 +2130,21 @@ window.LL_DATA = {
       "label": null,
       "type": "text",
       "html": "If the target is deleted, the symlink breaks (dangling symlink). A hard link points to the data directly and stays valid even if the original is removed."
+     },
+     {
+      "label": null,
+      "type": "text",
+      "html": "Deleting a link never touches its target: <code>rm link</code> (no -r, no trailing slash). A trailing slash makes Linux follow the link, so <code>rm -r link/</code> empties the target. find and tree list the link itself and don't go inside."
+     },
+     {
+      "label": null,
+      "type": "text",
+      "html": "To swap a link for the real thing, remove the link first, then mv the target into its place. Otherwise mv drops it inside the link's target."
+     },
+     {
+      "label": null,
+      "type": "code",
+      "text": "$ rm ~/.openclaw/skills/here-now\n$ mv ~/.agents/skills/here-now ~/.openclaw/skills/here-now"
      }
     ]
    },
@@ -1502,6 +2167,103 @@ window.LL_DATA = {
       "label": null,
       "type": "text",
       "html": "<strong>Install:</strong> Mac: <code style=\"background:#1a1a1a;color:#c8e0a8;padding:1px 4px;border-radius:2px;\">brew install helix</code> | Ubuntu: <code style=\"background:#1a1a1a;color:#c8e0a8;padding:1px 4px;border-radius:2px;\">sudo snap install helix --classic</code>"
+     },
+     {
+      "label": null,
+      "type": "code",
+      "text": "u             # undo (normal mode)\nU             # redo\n:reload       # throw away unsaved changes\n:q!           # quit without saving\n:earlier 5m   # the file as it was 5 minutes ago"
+     },
+     {
+      "label": null,
+      "type": "text",
+      "html": "From insert mode press Esc first -- otherwise :q! gets typed into the file."
+     }
+    ]
+   },
+   {
+    "id": "concept-stdout-stderr",
+    "term": "stdout & stderr",
+    "sub": "Two output channels",
+    "detail": [
+     {
+      "label": null,
+      "type": "text",
+      "html": "Commands write normal output to stdout (1) and errors to stderr (2). Both show on screen, but pipes and &gt; only carry stdout. That's why 2&gt;/dev/null hides errors and tee doesn't save them."
+     }
+    ]
+   },
+   {
+    "id": "concept-dot-config",
+    "term": "~/.config",
+    "sub": "Where programs keep settings",
+    "detail": [
+     {
+      "label": null,
+      "type": "text",
+      "html": "Many Linux programs keep their settings in ~/.config/&lt;program&gt;, so the folder name is usually the program. On Enid: AI agents (crush, goose, devin), editors (helix, micro), the fish shell, gh, uv, and systemd (background services for your user -- e.g. an OpenClaw gateway). Delete a single program's folder if needed, never ~/.config itself."
+     }
+    ]
+   },
+   {
+    "id": "concept-pi-sessions",
+    "term": "Pi session folders",
+    "sub": "--home-enid--",
+    "detail": [
+     {
+      "label": null,
+      "type": "text",
+      "html": "Pi names each session folder after the directory you started in: every / becomes -, wrapped in --. So --home-enid-.pi-- holds sessions started in /home/enid/.pi. Because the names start with a dash, use <code>ls ./--name--</code> or <code>ls -- --name--</code>."
+     }
+    ]
+   },
+   {
+    "id": "concept-birth-time",
+    "term": "Birth vs modified time",
+    "sub": "When was this created?",
+    "detail": [
+     {
+      "label": null,
+      "type": "text",
+      "html": "Birth time is when a file or folder was created (<code>stat -c '%w'</code>); a - means the filesystem doesn't record it. Modified time (%y) changes whenever contents change -- for a folder, whenever something inside is added or removed -- so it's a weaker clue."
+     }
+    ]
+   },
+   {
+    "id": "concept-npx-skills",
+    "term": "npx skills",
+    "sub": "Installing agent skills",
+    "detail": [
+     {
+      "label": null,
+      "type": "text",
+      "html": "The skills CLI installs a skill for every agent it detects unless you name one, creating folders like ~/.bob and ~/.jazz. It keeps one real copy in .agents/skills and gives each agent a symlink to it. <code>-g</code> = home folder (global), <code>-a openclaw</code> = only that agent, <code>--copy</code> = real files instead of a link, <code>npx skills remove</code> undoes an install."
+     },
+     {
+      "label": null,
+      "type": "code",
+      "text": "$ npx skills add heredotnow/skill --skill here-now -g -a openclaw --copy"
+     }
+    ]
+   },
+   {
+    "id": "concept-list-check-delete",
+    "term": "List, check, dry run, delete",
+    "sub": "Cleaning up 50+ folders safely",
+    "detail": [
+     {
+      "label": null,
+      "type": "text",
+      "html": "The here.now cleanup (Dec 2026). Each step saves its own file, so you can see what every stage kept: find all matches, filter to the ones to remove, check counts and contents (3 items = only a link), save a record, echo dry run, delete, re-run find and compare counts."
+     },
+     {
+      "label": null,
+      "type": "code",
+      "text": "$ find ~ -name 'here-now' -printf '%y  %p  %l\\n' 2>/dev/null > step1.txt\n$ awk '$1==\"l\" && $3 ~ /\\.agents\\/skills\\/here-now$/ {print $2}' step1.txt > step2a.txt\n$ sed 's|/skills/here-now$||' step2a.txt | grep '/\\.[^/]*$' \\\n    | grep -v -x -e \"$HOME/.openclaw\" -e \"$HOME/.hermes\" | sort -u > step2b.txt\n$ xargs -d '\\n' find < step2b.txt > contents-before-delete.txt\n$ xargs -d '\\n' echo rm -r < step2b.txt\n$ xargs -d '\\n' rm -r < step2b.txt"
+     },
+     {
+      "label": null,
+      "type": "text",
+      "html": "The <code>grep '/\\.[^/]*$'</code> line is a guard: it keeps only dot-folders, so a stray ~/skills/here-now can't become your whole home folder."
      }
     ]
    }
@@ -1514,7 +2276,10 @@ window.LL_DATA = {
     }
    },
    "-a": {
-    "meaning": "All -- include hidden files (those starting with .)"
+    "meaning": "All -- include hidden files (those starting with .)",
+    "variants": {
+     "tee": "append to the file instead of overwriting"
+    }
    },
    "-l": {
     "meaning": "Long format -- show detailed info (permissions, size, date)",
@@ -1529,7 +2294,10 @@ window.LL_DATA = {
     "meaning": "Human readable -- show sizes in KB, MB, GB instead of raw bytes"
    },
    "-f": {
-    "meaning": "Force -- skip confirmation prompts and override protections"
+    "meaning": "Force -- skip confirmation prompts and override protections",
+    "variants": {
+     "cut": "which field(s) to keep"
+    }
    },
    "-i": {
     "meaning": "Interactive -- ask for confirmation before each action",
@@ -1543,7 +2311,8 @@ window.LL_DATA = {
    "-n": {
     "meaning": "Number -- specify how many lines to show",
     "variants": {
-     "grep": "show line numbers with each match"
+     "grep": "show line numbers with each match",
+     "sort": "sort numerically (2 before 10)"
     }
    },
    "-w": {
@@ -1598,9 +2367,18 @@ window.LL_DATA = {
      [
       "%y",
       "Last modified time"
+     ],
+     [
+      "%w",
+      "Birth (creation) time -- '-' if not recorded"
      ]
     ],
-    "specLabel": "stat format specifiers"
+    "specLabel": "stat format specifiers",
+    "variants": {
+     "grep": "count matching lines instead of printing them",
+     "uniq": "show how many times each line appeared",
+     "cut": "select by character position"
+    }
    },
    "-exec": {
     "meaning": "Execute -- run a command on each result found. {} is the placeholder for the current file"
@@ -1610,6 +2388,45 @@ window.LL_DATA = {
    },
    "-type": {
     "meaning": "Filter by file type. f = regular file, d = directory, l = symlink"
+   },
+   "-d": {
+    "meaning": "Delimiter -- what separates items or fields",
+    "variants": {
+     "ls": "list the directory itself, not its contents"
+    }
+   },
+   "-u": {
+    "meaning": "Unique -- drop duplicate lines"
+   },
+   "-v": {
+    "meaning": "Invert -- keep lines that do NOT match"
+   },
+   "-x": {
+    "meaning": "Exact -- match the whole line only"
+   },
+   "-e": {
+    "meaning": "Expression -- add another pattern (repeat for more)"
+   },
+   "-I": {
+    "meaning": "Ask once -- one confirmation before deleting several things"
+   },
+   "-L": {
+    "meaning": "Levels -- how many levels deep to show"
+   },
+   "-maxdepth": {
+    "meaning": "How many folder levels deep find searches"
+   },
+   "-path": {
+    "meaning": "Match against the whole path, e.g. '*/skills/here-now'"
+   },
+   "-lname": {
+    "meaning": "Only symlinks whose target matches a pattern"
+   },
+   "-printf": {
+    "meaning": "Choose what find prints for each match, using % codes (%y type, %p path, %l link target)"
+   },
+   "--ignore-fail-on-non-empty": {
+    "meaning": "Quietly skip folders that aren't empty instead of erroring"
    }
   }
  },
