@@ -44,14 +44,18 @@ window.LL_DATA = {
     "synonyms": [
      "list",
      "show files",
-     "directory contents"
+     "directory contents",
+     "only directories",
+     "folders only",
+     "list folders"
     ],
     "flags": [
      "-a",
      "-l",
      "-h",
      "-lah",
-     "-d"
+     "-d",
+     "-p"
     ],
     "detail": [
      {
@@ -67,7 +71,27 @@ window.LL_DATA = {
      {
       "label": "Spotting symlinks",
       "type": "code",
-      "text": "$ ls -l ~/.openclaw/skills/\nhere-now -> ../../.agents/skills/here-now   # arrow = symlink\n$ ls -d ~/.jazz                              # the folder itself, not its contents"
+      "text": "# arrow = symlink\n$ ls -l ~/.openclaw/skills/\nhere-now -> ../../.agents/skills/here-now\n\n# the folder itself, not its contents\n$ ls -d ~/.jazz"
+     },
+     {
+      "label": "Directories only",
+      "type": "text",
+      "html": "ls has no single flag for this. Pair <code>-d</code> with the <code>*/</code> pattern (only matches folders, because of the trailing slash)."
+     },
+     {
+      "label": null,
+      "type": "code",
+      "text": "$ ls -d */          # visible folders\n$ ls -d .*/ */      # hidden ones too (may include ./ and ../)"
+     },
+     {
+      "label": "Other ways",
+      "type": "code",
+      "text": "# folders only (-d), hidden too (-a), one level deep (-L 1)\n$ tree -d -a -L 1\n\n# keep long-listing lines starting with d (^ = start of line)\n$ ls -l | grep '^d'\n\n# -p adds / after folder names, grep keeps those\n$ ls -p | grep /\n\n# one level deep, directories only; includes hidden and . itself\n$ find . -maxdepth 1 -type d"
+     },
+     {
+      "label": "Tip",
+      "type": "text",
+      "html": "First character in ls -l: d = directory, - = file, l = symlink. Same letters as find's %y."
      }
     ]
    },
@@ -445,6 +469,11 @@ window.LL_DATA = {
       "label": "Tip",
       "type": "text",
       "html": "find's single-dash long words (-name, -printf) are its own older syntax. Full list: <code>man find</code>, then type <code>/-printf</code> to jump there, <code>q</code> to quit."
+     },
+     {
+      "label": "Folders only, one level",
+      "type": "code",
+      "text": "$ find . -maxdepth 1 -type d"
      }
     ]
    },
@@ -669,11 +698,14 @@ window.LL_DATA = {
      "folder structure",
      "diagram",
      "what's inside",
-     "hierarchy"
+     "hierarchy",
+     "directories only",
+     "folders only"
     ],
     "flags": [
      "-a",
-     "-L"
+     "-L",
+     "-d"
     ],
     "detail": [
      {
@@ -685,6 +717,11 @@ window.LL_DATA = {
       "label": "Example",
       "type": "code",
       "text": "$ tree -a -L 4 ~/.jazz\n/home/enid/.jazz\n└── skills\n    └── here-now -> ../../.agents/skills/here-now"
+     },
+     {
+      "label": "Folders only",
+      "type": "code",
+      "text": "$ tree -d -a -L 1     # same as tree -daL 1 (L last: the 1 belongs to it)"
      },
      {
       "label": "Tip",
@@ -2444,7 +2481,8 @@ window.LL_DATA = {
    "-d": {
     "meaning": "Delimiter -- what separates items or fields",
     "variants": {
-     "ls": "list the directory itself, not its contents"
+     "ls": "list the directory itself, not its contents",
+     "tree": "show directories only, no files"
     }
    },
    "-u": {
@@ -2466,10 +2504,10 @@ window.LL_DATA = {
     "meaning": "Ask once -- one confirmation before deleting several things"
    },
    "-L": {
-    "meaning": "Levels -- how many levels deep to show"
+    "meaning": "Levels -- how many levels deep to show (tree -L 1 = just this folder's contents)"
    },
    "-maxdepth": {
-    "meaning": "How many folder levels deep find searches"
+    "meaning": "How many folder levels deep find searches (1 = only this folder's direct contents)"
    },
    "-path": {
     "meaning": "Match against the whole path, e.g. '*/skills/here-now'"
@@ -2482,6 +2520,9 @@ window.LL_DATA = {
    },
    "--ignore-fail-on-non-empty": {
     "meaning": "Quietly skip folders that aren't empty instead of erroring"
+   },
+   "-p": {
+    "meaning": "Mark directories -- add a / after folder names"
    }
   }
  },
